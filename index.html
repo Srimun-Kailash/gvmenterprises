@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Crackers List</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: black;
+      color: white;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0 10px;
+    }
+
+    h2, h3 {
+      text-align: center;
+      color: #f1f1f1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #222;
+      margin-bottom: 20px;
+      table-layout: fixed;
+    }
+
+    th, td {
+      border: 1px solid white;
+      padding: 8px;
+      text-align: center;
+      color: white;
+      font-size: 14px;
+      word-wrap: break-word;
+    }
+
+    th {
+      background-color: #444;
+    }
+
+    button {
+      padding: 6px 12px;
+      background-color: #1abc9c;
+      border: none;
+      color: white;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 0 2px;
+    }
+
+    button:hover {
+      background-color: #16a085;
+    }
+
+    .buttoncontrols {
+      text-align: center;
+      margin: 30px 0;
+    }
+
+    .buttoncontrols button {
+      padding: 12px 24px;
+      font-size: 16px;
+      background-color: #e67e22;
+      border-radius: 6px;
+    }
+
+    .buttoncontrols button:hover {
+      background-color: #d35400;
+    }
+
+    @media (max-width: 768px) {
+      th, td {
+        font-size: 12px;
+        padding: 6px;
+      }
+
+      button {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+
+      table {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h2, h3 {
+        font-size: 18px;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      th, td {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div style="text-align: center; margin-top: 20px;">
+    <h1>GVM Enterprises</h1>
+  </div>
+
+  <table id="itemTable">
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>Item</th>
+        <th>Price</th>
+        <th>Per</th>
+		<th>Count</th>
+        <th>Discounted Price (50%)</th>
+        <th>Quantity</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>Total: ₹<span id="total">0.00</span></h3>
+  <div class="buttoncontrols">
+    <button onclick="generatePDF()">📄 Download Order PDF</button>
+  </div>
+
+  <script>
+    const categorizedItems = {
+  "ONE SOUND CRACKERS": [
+    { name: "4\" Dlx - Vinayagar Crackers", price: 105.00, per: "PKT", count: "5 Pce" },
+    { name: "4\" Dlx - Anil Crackers", price: 84.00, per: "PKT", count: "5 Pce" },
+    { name: "5\" Gold Laxmi Crackers", price: 65.00, per: "PKT", count: "5 Pce" },
+    { name: "5\" Laxmi Crackers", price: 57.00, per: "PKT", count: "5 Pce" },
+    { name: "4\" Gold Laxmi Crackers", price: 57.00, per: "PKT", count: "5 Pce" },
+    { name: "4\" Super Dlx Laxmi Crackers", price: 70.00, per: "PKT", count: "5 Pce" },
+    { name: "4\" Dlx Laxmi Crackers", price: 57.00, per: "PKT", count: "5 Pce" },
+    { name: "4\" Laxmi Crackers", price: 48.00, per: "PKT", count: "5 Pce" },
+    { name: "3.5\" Laxmi Crackers", price: 34.00, per: "PKT", count: "5 Pce" },
+    { name: "2.75\" Kuruvi Crackers", price: 23.00, per: "PKT", count: "5 Pce" }
+  ],
+  "SPARKLERS": [
+    { name: "7cm.- Electric", price: 19.00, per: "BOX", count: "10 Pce" },
+    { name: "7cm. Colour", price: 21.00, per: "BOX", count: "10 Pce" },
+    { name: "7cm.Green", price: 25.00, per: "BOX", count: "10 Pce" },
+    { name: "7cm.Red", price: 27.00, per: "BOX", count: "10 Pce" },
+    { name: "10cm.Electric Kannan", price: 29.00, per: "BOX", count: "10 Pce" },
+    { name: "10cm. Colour Kannan", price: 34.00, per: "BOX", count: "10 Pce" },
+    { name: "10cm. - Green", price: 38.00, per: "BOX", count: "10 Pce" },
+    { name: "10cm.- Red", price: 42.00, per: "BOX", count: "10 Pce" },
+    { name: "12cm.Electric Kannan", price: 42.00, per: "BOX", count: "10 Pce" },
+    { name: "12cm. Colour Kannan", price: 46.00, per: "BOX", count: "10 Pce" },
+    { name: "12cm. - Green", price: 50.00, per: "BOX", count: "10 Pce" },
+    { name: "12cm.- Red", price: 55.00, per: "BOX", count: "10 Pce" },
+    { name: "15cm - Electric", price: 76.00, per: "BOX", count: "10 Pce" },
+    { name: "15cm - Colour", price: 84.00, per: "BOX", count: "10 Pce" },
+    { name: "15cm- Green", price: 95.00, per: "BOX", count: "10 Pce" },
+    { name: "15cm- Red", price: 101.00, per: "BOX", count: "10 Pce" },
+    { name: "30 cm - Electric", price: 76.00, per: "BOX", count: "5 Pce" },
+    { name: "30cm - Colour", price: 84.00, per: "BOX", count: "5 Pce" },
+    { name: "30cm - Green", price: 95.00, per: "BOX", count: "5 Pce" },
+    { name: "30cm - Red", price: 101.00, per: "BOX", count: "5 Pce" },
+    { name: "50 cm-Electric Kannan", price: 296.00, per: "BOX", count: "5 Pce" },
+    { name: "15 cm 5 in 1", price: 615.00, per: "5 BOX", count: "50 Pce" },
+    { name: "Dancing Umberla", price: 153.00, per: "BOX", count: "1 Pce" }
+  ],
+  "PENCILS": [
+    { name: "7\" Pencil Foils", price: 80.00, per: "BOX", count: "10 Pce" },
+    { name: "10' Pencils", price: 143.00, per: "BOX", count: "10 Pce" },
+    { name: "12\" Candle", price: 187.00, per: "BOX", count: "10 Pce" },
+    { name: "20\" Mega Candle", price: 360.00, per: "BOX", count: "4 Pce" }
+  ],
+  "WIRES": [
+    { name: "1 1/2\" Twinkling Star", price: 34.00, per: "BOX", count: "10 Pce" },
+    { name: "4\" Twinkling Star", price: 130.00, per: "BOX", count: "10 Pce" },
+    { name: "Jil Jil-UV Pack", price: 400.00, per: "BOX", count: "100 Pce" }
+  ],
+  "FANCY PENCILS": [
+    { name: "Magic Light Candle - Crackling", price: 302.00, per: "BOX", count: "3 Pce" },
+    { name: "Nemo Fish", price: 462.00, per: "BOX", count: "4 Pce" },
+    { name: "Silver Drizzle Candle", price: 240.00, per: "BOX", count: "2 Pce" },
+    { name: "Colour Smoke Candle", price: 315.00, per: "BOX", count: "2 Pce" },
+    { name: "Mercury Flash Candle", price: 168.00, per: "BOX", count: "3 Pce" },
+    { name: "Techno Flute - Anil", price: 195.00, per: "BOX", count: "2 Pce" }
+  ],
+  "GROUND CHAKKARS": [
+    { name: "Chakkar Big 10.5\"", price: 80.00, per: "BOX", count: "10 Pce" },
+    { name: "Chakkar Asoka 15'", price: 124.00, per: "BOX", count: "10 Pce" },
+    { name: "Chakkar Special 21\"", price: 158.00, per: "BOX", count: "10 Pce" },
+    { name: "Chakkar Special 21\" - Anil", price: 165.00, per: "BOX", count: "10 Pce" },
+    { name: "Chakkar Deluxe 31\"", price: 306.00, per: "BOX", count: "10 Pce" },
+    { name: "Chakkar Deluxe 31\" - Anil", price: 306.00, per: "BOX", count: "10 Pce" },
+    { name: "Chakkar Super Deluxe", price: 330.00, per: "BOX", count: "10 Pce" }
+  ],
+  "SPINNER CHAKKARS": [
+    { name: "Spinner Maxx", price: 150.00, per: "BOX", count: "10 Pce" },
+    { name: "Spinner - Super X", price: 285.00, per: "BOX", count: "10 Pce" },
+    { name: "Colour Spinner", price: 143.00, per: "BOX", count: "5 Pce" }
+  ],
+  "FANCY CHAKKARS": [
+    { name: "Moon Wheel", price: 105.00, per: "BOX", count: "5 Pce" },
+    { name: "Manoranjan - Anil", price: 462.00, per: "BOX", count: "5 Pce" },
+    { name: "Sudarsan Chakkra - Anil", price: 300.00, per: "BOX", count: "6 Pce" },
+    { name: "Swasthika Spinner - Anil", price: 382.00, per: "BOX", count: "5 Pce" },
+    { name: "Whishling Wheel - Anil", price: 380.00, per: "BOX", count: "5 Pce" },
+    { name: "Lotus Wheel Ayyan, Raj. JPR", price: 265.00, per: "BOX", count: "5 Pce" },
+    { name: "Tinto Wheel - Ayyan", price: 368.00, per: "BOX", count: "5 Pce" },
+    { name: "Joke Wheel - Ayyan", price: 382.00, per: "BOX", count: "5 Pce" }
+  ],
+  "FLOWER POTS": [
+    { name: "Flower Pots Big", price: 130.00, per: "BOX", count: "10 Pce" },
+    { name: "Flower Pots Special", price: 210.00, per: "BOX", count: "10 Pce" },
+    { name: "Flower Pots Special - Anil", price: 330.00, per: "BOX", count: "10 Pce" },
+    { name: "Flower Pots Asoka", price: 305.00, per: "BOX", count: "10 Pce" },
+    { name: "Flower Pots Giant", price: 384.00, per: "BOX", count: "10 Pce" },
+    { name: "Flower Pots Deluxe", price: 373.00, per: "BOX", count: "5 Pce" }
+  ],
+  "COLOUR KOTTI": [
+    { name: "Preety Green Pots", price: 252.00, per: "BOX", count: "5 Pce" },
+    { name: "Colour Kotti - Giant", price: 388.00, per: "BOX", count: "10 Pce" },
+    { name: "Colour Kotti - Deluxe", price: 420.00, per: "BOX", count: "10 Pce" },
+    { name: "Colour Kotti - Super Deluxe", price: 795.00, per: "BOX", count: "10 Pce" },
+    { name: "Jumbo Colour Kotti", price: 1260.00, per: "BOX", count: "10 Pce" },
+    { name: "Colour Kotti Deluxe - Anil", price: 703.00, per: "BOX", count: "10 Pce" },
+    { name: "Jebar Dast Kotti - Anil", price: 900.00, per: "BOX", count: "10 Pce" },
+    { name: "Green Berry - Sonny", price: 1280.00, per: "BOX", count: "10 Pce" }
+  ],
+  "FANCY FLOWER POTS": [
+    { name: "Win Win - Raj", price: 300.00, per: "BOX", count: "5 Pce" },
+    { name: "Hip Hop Raj", price: 430.00, per: "BOX", count: "5 Pce" },
+    { name: "Red & Green Colour Pots - Anil", price: 370.00, per: "BOX", count: "10 Pce" },
+    { name: "Colour Kotti Red & Green - Poorvika", price: 485.00, per: "BOX", count: "10 Pce" },
+    { name: "Raja Ki Rani - Anil", price: 660.00, per: "BOX", count: "10 Pce" },
+    { name: "Violet Fountain - Sonny", price: 1150.00, per: "BOX", count: "10 Pce" }
+  ],
+  "ROCKETS": [
+    { name: "Rocket- Baby", price: 86.00, per: "BOX", count: "10 Pce" },
+    { name: "Rocket - Bomb", price: 125.00, per: "BOX", count: "10 Pce" },
+    { name: "Rocket- Super", price: 185.00, per: "BOX", count: "10 Pce" },
+    { name: "Rocket - Colour", price: 125.00, per: "BOX", count: "10 Pce" },
+    { name: "Rocket - Lunik", price: 265.00, per: "BOX", count: "10 Pce" },
+    { name: "Rocket - 2 Sound", price: 280.00, per: "BOX", count: "10 Pce" },
+    { name: "Rocket-Crackling - Raj", price: 300.00, per: "BOX", count: "10 Pce" },
+    { name: "Rocket-Whisile - Anil Ayyan", price: 525.00, per: "BOX", count: "10 Pce" },
+    { name: "Multi Music Rocket - Anil", price: 575.00, per: "BOX", count: "1 Pce" }
+  ],
+  "TOYS & GROUND FANCIES": [
+    { name: "Assorted Cartoon - 10s", price: 57.00, per: "BOX", count: "10 Pce" },
+    { name: "Dragon Fight", price: 53.00, per: "BOX", count: "10 Pce" },
+    { name: "Wonder Pops", price: 60.00, per: "BOX", count: "10 Pce" },
+    { name: "Jee Boom Baa", price: 294.00, per: "UNIT", count: "10 Box" },
+    { name: "Stone", price: 38.00, per: "BOX", count: "10 Pce" },
+    { name: "Serpent Egg - Small", price: 44.00, per: "DAZ", count: "10 Box" },
+    { name: "Serpent Egg - Big", price: 55.00, per: "DAZ", count: "10 Box" },
+    { name: "Anaconda", price: 206.00, per: "UNIT", count: "10 Box" },
+    { name: "Roll Cap - Ayyan", price: 150.00, per: "BOX", count: "100 Pce" }
+  ],
+  "BOMBS": [
+    { name: "Bullet Bomb", price: 40.00, per: "BOX", count: "10 Pce" },
+    { name: "King Bullet", price: 74.00, per: "BOX", count: "10 Pce" },
+    { name: "Hydro Bomb / Sholay", price: 147.00, per: "BOX", count: "10 Pce" },
+    { name: "King of King / Dynamite", price: 210.00, per: "BOX", count: "10 Pce" },
+    { name: "Classic Bomb / Tiger", price: 245.00, per: "BOX", count: "10 Pce" },
+    { name: "Titan/Mandu Bomb Green", price: 275.00, per: "BOX", count: "10 Pce" },
+    { name: "Digital Bomb", price: 380.00, per: "BOX", count: "10 Pce" },
+    { name: "5 5 5 Bomb", price: 190.00, per: "BOX", count: "10 Pce" },
+    { name: "Flower Bomb", price: 125.00, per: "BOX", count: "5 Pce" }
+  ],
+  "WHISILE NOVELTIES": [
+    { name: "Siren - Mini", price: 340.00, per: "BOX", count: "5 Pce" },
+    { name: "Siren-Big", price: 550.00, per: "BOX", count: "3 Pce" }
+  ],
+  "PAPER BOMBS": [
+    { name: "Fighter-250 Gms", price: 105.00, per: "BOX", count: "1 Pce" },
+    { name: "White Devil - 500 Gms", price: 210.00, per: "BOX", count: "1 Pce" },
+    { name: "Cult of Chucky - 1000 Gms", price: 388.00, per: "BOX", count: "1 Pce" },
+    { name: "Bridal Bomb - 2000 Gms", price: 756.00, per: "BOX", count: "1 Pce" },
+    { name: "Gold Crackers - 250 Gms", price: 130.00, per: "Pkt", count: "5 Pce" }
+  ],
+  "BIJILI CRACKERS": [
+    { name: "Red Bijili - 50s", price: 48.00, per: "PKT", count: "50 pce" },
+    { name: "Stripped Bijili - 50s", price: 53.00, per: "PKT", count: "50 pce" },
+    { name: "Red Bijili 100s", price: 88.00, per: "PKT", count: "100 Pce" },
+    { name: "Stripped Bijili - 100s", price: 95.00, per: "PKT", count: "100 Pce" }
+  ],
+  "BIJILI CRACKERS - Small": [
+    { name: "1 C", price: 32.00, per: "PKT", count: "Pce" },
+    { name: "2 C", price: 64.00, per: "PKT", count: "Pce" },
+    { name: "1 G", price: 46.00, per: "PKT", count: "Pce" },
+    { name: "2 G", price: 92.00, per: "PKT", count: "Pce" }
+  ],
+  "BIJILI CRACKERS - BIG": [
+    { name: "DD 24", price: 84.00, per: "PKT", count: "Pce" },
+    { name: "DD 32", price: 126.00, per: "PKT", count: "Pce" },
+    { name: "DD 50", price: 180.00, per: "PKT", count: "Pce" },
+    { name: "DD 100", price: 445.00, per: "PKT", count: "Pce" }
+  ],
+  "HAPPY BIRTH DAY": [
+    { name: "100 Gm CAKE", price: 120.00, per: "BOX", count: "1 Pce" },
+    { name: "200 Gm CAKE", price: 242.00, per: "BOX", count: "1 Pce" },
+    { name: "300 Gm CAKE", price: 368.00, per: "BOX", count: "1 Pce" },
+    { name: "600 Gm CAKE", price: 732.00, per: "BOX", count: "1 Pce" },
+    { name: "1 KG CAKE", price: 700.00, per: "BOX", count: "1 Pce" },
+    { name: "2 KG CAKE", price: 1400.00, per: "BOX", count: "1 Pce" },
+    { name: "5 KG CAKE", price: 3500.00, per: "BOX", count: "1 Pce" },
+    { name: "10 KG CAKE", price: 7000.00, per: "BOX", count: "1 Pce" }
+  ],
+  "MULTI SOUND CRACKERS": [
+    { name: "2 Sound Crackers - 3.5\"", price: 57.00, per: "PKT", count: "5 Pce" },
+    { name: "7 Shot - 10s", price: 386.00, per: "BOX", count: "10 Pce" },
+    { name: "7 Shot - 5s", price: 218.00, per: "BOX", count: "5 Pce" }
+  ],
+  "COLOUR MATCHES": [
+    { name: "Dlx Matches - Ace", price: 63.00, per: "DAZ", count: "10 Box" },
+    { name: "Lamba Matches - Prince", price: 147.00, per: "DAZ", count: "10 Box" },
+    { name: "Mega Matches - Jumbo", price: 158.00, per: "BOX", count: "5 Box" },
+    { name: "Laptop", price: 252.00, per: "BOX", count: "10 Box" }
+  ],
+  "CONFETTI NOVELTIES": [
+    { name: "Duseeraa - Raj", price: 336.00, per: "BOX", count: "4 Pce" },
+    { name: "Magic Show - Sonny", price: 903.00, per: "BOX", count: "2 Pce" }
+  ],
+  "FANCY NOVELTIES": [
+    { name: "Emerald - Anil", price: 63.00, per: "BOX", count: "10 Pce" },
+    { name: "Zodiac Spinner - Ayyan", price: 315.00, per: "BOX", count: "5 Pce" },
+    { name: "Butterfly - Colour", price: 147.00, per: "BOX", count: "10 Pce" },
+    { name: "Min Mini", price: 170.00, per: "BOX", count: "10 Pce" },
+    { name: "Bambara - JPR, RAJ", price: 180.00, per: "BOX", count: "10 Pce" },
+    { name: "Photo Flash", price: 147.00, per: "BOX", count: "5 Pce" },
+    { name: "Queen of Queens - Anil", price: 170.00, per: "BOX", count: "5 Pce" },
+    { name: "Helicopter - Anil", price: 180.00, per: "BOX", count: "5 Pce" },
+    { name: "Butterfly Flying - Anil", price: 120.00, per: "BOX", count: "10 Pce" },
+    { name: "Drone Ayyan", price: 357.00, per: "BOX", count: "5 Pce" }
+  ],
+  "FOUNTAINS": [
+    { name: "Golden Daffodils - Gems", price: 500.00, per: "BOX", count: "2 Pce" },
+    { name: "Asrafi Kotti - Gems", price: 400.00, per: "BOX", count: "5 Pce" },
+    { name: "Bada Peacock - Gems", price: 630.00, per: "BOX", count: "1 Pce" },
+    { name: "Tim Tim - Gudiya Fountain", price: 494.00, per: "BOX", count: "5 Pce" },
+    { name: "Boom Fountain", price: 125.00, per: "BOX", count: "5 Pce" },
+    { name: "Tri Colour Fountain - Raj, JPR", price: 380.00, per: "BOX", count: "5 Pce" },
+    { name: "Min Mini - Fountain - Raj", price: 230.00, per: "BOX", count: "3 Pce" },
+    { name: "Tin Fountain - Raj", price: 325.00, per: "BOX", count: "1 Pce" },
+    { name: "Ninja Fountain - Raj", price: 158.00, per: "BOX", count: "1 Pce" },
+    { name: "Mini Peacock - Raj", price: 262.00, per: "BOX", count: "3 Pce" },
+    { name: "Yo Yo Fountain - Raj", price: 400.00, per: "BOX", count: "5 Pce" },
+    { name: "Google Dreams - Raj", price: 245.00, per: "BOX", count: "6 Pce" },
+    { name: "Barbie Raj", price: 265.00, per: "BOX", count: "3 Pce" },
+    { name: "India Tank - Raj", price: 265.00, per: "BOX", count: "2 Pce" },
+    { name: "Pappu Shower Fountain - Raj", price: 265.00, per: "BOX", count: "1 Pce" },
+    { name: "Parris Tower - Raj Kala", price: 220.00, per: "BOX", count: "1 Pce" },
+    { name: "Twin Tone Fountain - Raj Kala", price: 336.00, per: "BOX", count: "1 Pce" },
+    { name: "Manoranjan - Ayyan", price: 578.00, per: "BOX", count: "4 Pce" },
+    { name: "Jadugar-Ayyan", price: 578.00, per: "BOX", count: "4 Pce" },
+    { name: "Soneri Kotti - Anil", price: 420.00, per: "BOX", count: "5 Pce" },
+    { name: "Drops - JPR", price: 168.00, per: "BOX", count: "5 Pce" },
+    { name: "Colourful Peacock - JPR", price: 252.00, per: "BOX", count: "1 Pce" }
+  ],
+  "SKY DIVERS - Mini": [
+    { name: "Rider", price: 410.00, per: "BOX", count: "10 Pce" },
+    { name: "Colour Plus - Anil", price: 273.00, per: "BOX", count: "5 Pce" },
+    { name: "Hatrick - Anil", price: 340.00, per: "BOX", count: "3 Pce" },
+    { name: "5 Ka Dum - Anil", price: 273.00, per: "BOX", count: "5 Pce" },
+    { name: "40% Offer - Anil", price: 340.00, per: "BOX", count: "2 Pce" },
+    { name: "1\" RACE Series - Anil - 3 in 1", price: 410.00, per: "BOX", count: "3 Pce" },
+    { name: "Zen Series - Anil - 5 in 1", price: 515.00, per: "BOX", count: "5 Pce" },
+    { name: "SKY Shot - Raj", price: 150.00, per: "BOX", count: "5 Pce" },
+    { name: "Penta City - Raj", price: 400.00, per: "BOX", count: "5 Pce" },
+    { name: "1\" Fancy - Oswal", price: 120.00, per: "BOX", count: "1 Pce" },
+    { name: "1\" Fancy - ECCO Sound", price: 65.00, per: "BOX", count: "1 Pce" }
+  ],
+  "SKY DIVERS - MAXX": [
+    { name: "2\" Fancy - Anil, Ayyan", price: 425.00, per: "Box", count: "1 Pce" },
+    { name: "2\" Fancy-3 in 1- Anil Happy, Damaka, Utsav", price: 615.00, per: "Box", count: "3 Pce" },
+    { name: "2\" Fancy - 3 in 1- Express - Anil Chennai, Mumbai, Rajasthan", price: 615.00, per: "BOX", count: "3 Pce" },
+    { name: "2\" Fancy-3 in 1- Boom - Anil Cotton candy, 20 20, Gold Dust", price: 685.00, per: "BOX", count: "3 Pce" },
+    { name: "1.75\" Fancy - Raj", price: 175.00, per: "BOX", count: "1 Pce" },
+    { name: "1.75\" Fancy - 3 in 1 - Raj", price: 515.00, per: "BOX", count: "3 Pce" },
+    { name: "2\" Fancy - Raj, Poor", price: 220.00, per: "BOX", count: "1 Pce" },
+    { name: "2\" Fancy - 3 in 1 - Raj", price: 570.00, per: "BOX", count: "3 Pce" },
+    { name: "2\" Premium Fancy - 3 in 1 -Aura", price: 715.00, per: "BOX", count: "3 Pce" },
+    { name: "3.5\" Fancy - Raj, Guru, Poor", price: 630.00, per: "BOX", count: "2 Pce" },
+    { name: "3.5\" Fancy - 2 in 1 - Raj, Guru, Poor", price: 1390.00, per: "BOX", count: "2 Pce" },
+    { name: "3\" Fancy - 2 in 1 - Crispy - Anil Height & Hot, Crack & Jack", price: 1325.00, per: "Box", count: "2 Pce" },
+    { name: "3.25\" Fancy - Anil Akash Nayagaya", price: 630.00, per: "Box", count: "1 Pce" },
+    { name: "3.25\"-2 in 1 Fancy - Anil Roller Coaster, Mustang, Bold & Beautiful", price: 1512.00, per: "Box", count: "2 Pce" },
+    { name: "3.5\" Fancy - Anil", price: 800.00, per: "Box", count: "1 Pce" },
+    { name: "3.5\" Fancy - 2 in 1 Anil - DJ War", price: 1680.00, per: "Box", count: "2 Pce" }
+  ],
+  "SKY DIVERS - MEGA": [
+    { name: "4\" Fancy - 2 in 1 - Anil - Singam", price: 1900.00, per: "Box", count: "2 Pce" },
+    { name: "4\" Fancy - Raj, Guru, Poor", price: 903.00, per: "BOX", count: "1 Pce" },
+    { name: "4\" Fancy 2 in 1 Raj, Guru, Poor", price: 1722.00, per: "BOX", count: "2 Pce" },
+    { name: "5\" Fancy - Guru", price: 1470.00, per: "BOX", count: "1 Pce" }
+  ],
+  "DAZZLING SONNY": [
+    { name: "King Series", price: 820.00, per: "BOX", count: "2 Pce" },
+    { name: "Budget Series", price: 1010.00, per: "BOX", count: "2 Pce" },
+    { name: "Evershine Series", price: 1680.00, per: "Box", count: "2 Pce" },
+    { name: "High Pop Series", price: 2100.00, per: "Box", count: "2 Pce" },
+    { name: "High Jumper Series", price: 1985.00, per: "Box", count: "2 Pce" },
+    { name: "Great Wall Series", price: 2247.00, per: "Box", count: "2 Pce" },
+    { name: "Mona Series", price: 2350.00, per: "Box", count: "2 Pce" },
+    { name: "Ring Series", price: 2470.00, per: "Box", count: "2 Pce" }
+  ],
+  "REPEATING SHOTS - MINI": [
+    { name: "12 Shot-Regular", price: 305.00, per: "Box", count: "1 Pce" },
+    { name: "12 Shot Mega-Regular - Zoo Zoo", price: 378.00, per: "Box", count: "1 Pce" },
+    { name: "12 Shot Mega -Rider - Hero Attack", price: 399.00, per: "Box", count: "1 Pce" },
+    { name: "12 Shot -Regular - Multi Colour", price: 360.00, per: "Box", count: "1 Pce" },
+    { name: "12 Shot - Regular - PINK", price: 460.00, per: "Box", count: "1 Pce" }
+  ],
+  "REPEATING SHOTS - COLOUR MINES": [
+    { name: "12 Signs - Sonny", price: 410.00, per: "Box", count: "1 Pce" },
+    { name: "25 Shot - Mines Valley - Guru", price: 924.00, per: "Box", count: "1 Pce" }
+  ],
+  "REPEATING SHOTS - SKY CHAKKARS": [
+    { name: "1\" Sky Wheel - Ayyan", price: 725.00, per: "Box", count: "3 Pce" },
+    { name: "10 Shots - Rang Chakkar - Anil", price: 410.00, per: "Box", count: "1 Pce" },
+    { name: "25 Shots Balle Balle - Ayyan", price: 1050.00, per: "Box", count: "1 Pce" }
+  ],
+  "REPEATING SHOTS-MAXX": [
+    { name: "15 Shot Multi Colour - Poorvika", price: 600.00, per: "Box", count: "1 Pce" },
+    { name: "25 Shot-Multi Colour - Anil, Ayyan", price: 875.00, per: "Box", count: "1 Pce" },
+    { name: "25 Shot- Multi Colour - Raj", price: 821.00, per: "Box", count: "1 Pce" },
+    { name: "150 Shot-Multi Colour - Anil, Ayyan", price: 1535.00, per: "Box", count: "1 Pce" },
+    { name: "50 Shot - Multi Colour - Raj", price: 1615.00, per: "Box", count: "1 Pce" },
+    { name: "100 Shot - Multi Colour - Raj", price: 3180.00, per: "Box", count: "1 Pce" },
+    { name: "200 Shot - Multi Colour - Raj", price: 6150.00, per: "Box", count: "1 Pce" },
+    { name: "30 Shot Mul Clr - Raj, Poor, Aura", price: 924.00, per: "Box", count: "1 Pce" },
+    { name: "60 Shot Mul Clr - Raj, Poor Aura", price: 1940.00, per: "Box", count: "1 Pce" },
+    { name: "120 Shot Mul Clr - Raj, Poor, Aura", price: 3720.00, per: "Box", count: "1 Pce" },
+    { name: "200 Shot - Anil", price: 5860.00, per: "Box", count: "1 Pce" }
+  ],
+  "SPECIAL FUNCTIONS": [
+    { name: "Queen Stars - (3 * 5)", price: 2060.00, per: "Box", count: "1 Pce" },
+    { name: "Fun Cake - (8 * 10)", price: 5355.00, per: "Box", count: "1 Pce" },
+    { name: "Boom Town - (10 * 10)", price: 9240.00, per: "Box", count: "1 Pce" }
+  ],
+  "GIFT BOXES - OM SAKTHI": [
+    { name: "13 Item - Gift Pack", price: 590.00, per: "Box", count: "1 Pce" },
+    { name: "15 Item - Pyro Pack", price: 700.00, per: "Box", count: "1 Pce" },
+    { name: "18 Item Festival Pack", price: 760.00, per: "Box", count: "1 Pce" },
+    { name: "20 item - L", price: 835.00, per: "Box", count: "1 Pce" },
+    { name: "30 item - XL", price: 1207.00, per: "Box", count: "1 Pce" },
+    { name: "40 item - XXL", price: 1575.00, per: "Box", count: "1 Pce" },
+    { name: "VIP- Premium", price: 2322.00, per: "Box", count: "1 Pce" }
+  ],
+  "GIFT BOXES - GEMS": [
+    { name: "21 item - GOLD", price: 670.00, per: "Box", count: "1 Pce" },
+    { name: "27 item - LITTLE MASTER", price: 924.00, per: "Box", count: "1 Pce" },
+    { name: "30 item - DIAMOND", price: 1050.00, per: "Box", count: "1 Pce" },
+    { name: "36 item - CLASSIC", price: 1400.00, per: "Box", count: "1 Pce" },
+    { name: "40 item - POOJA", price: 1535.00, per: "Box", count: "1 Pce" },
+    { name: "42 item - ROYAL", price: 1900.00, per: "Box", count: "1 Pce" }
+  ],
+  "AYYAN SPARKLERS": [
+    { name: "10cm.Electric Ayyan", price: 50.00, per: "BOX", count: "10 Pce" },
+    { name: "10cm. Colour Ayyan", price: 57.00, per: "BOX", count: "10 Pce" },
+    { name: "12cm.Electric Ayyan", price: 67.00, per: "BOX", count: "10 Pce" },
+    { name: "12cm. Colour Ayyan", price: 90.00, per: "BOX", count: "10 Pce" },
+    { name: "50 cm-Electric Ayyan", price: 376.00, per: "BOX", count: "5 Pce" }
+  ],
+};
+
+    // Flatten data
+    const itemData = [];
+    Object.entries(categorizedItems).forEach(([category, items]) => {
+      items.forEach(item => {
+        item.category = category;
+        item.quantity = 0;
+        itemData.push(item);
+      });
+    });
+
+    function renderTable() {
+      const tbody = document.querySelector("#itemTable tbody");
+      tbody.innerHTML = "";
+
+      let currentCategory = "";
+      let serial = 1;
+
+      itemData.forEach((item, index) => {
+        if (item.category !== currentCategory) {
+          currentCategory = item.category;
+          const catRow = document.createElement("tr");
+          catRow.innerHTML = `
+            <td colspan="7" style="background:#333; font-weight:bold; text-align:center; padding: 10px;">
+              ${currentCategory}
+            </td>`;
+          tbody.appendChild(catRow);
+        }
+
+        const discounted = item.price * 0.5;
+        const subtotal = discounted * item.quantity;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${serial++}</td>
+          <td>${item.name}</td>
+          <td>₹${Math.round(item.price)}</td>
+          <td>${item.per}</td>
+		  <td>${item.count}</td>
+          <td>₹${Math.round(discounted)}</td>
+          <td>
+            <button onclick="changeQty(${index}, -1)">−</button>
+            <span id="qty-${index}">${item.quantity}</span>
+            <button onclick="changeQty(${index}, 1)">+</button>
+          </td>
+          <td id="subtotal-${index}">₹${subtotal.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updateTotal();
+    }
+
+    function changeQty(index, delta) {
+      itemData[index].quantity = Math.max(0, itemData[index].quantity + delta);
+      const discounted = itemData[index].price * 0.5;
+      const newSubtotal = discounted * itemData[index].quantity;
+
+      document.getElementById(`qty-${index}`).innerText = itemData[index].quantity;
+      document.getElementById(`subtotal-${index}`).innerText = `₹${newSubtotal.toFixed(2)}`;
+
+      updateTotal();
+    }
+
+    function updateTotal() {
+      let total = 0;
+      itemData.forEach(item => {
+        total += item.price * 0.5 * item.quantity;
+      });
+      document.getElementById("total").innerText = total.toFixed(2);
+    }
+
+    async function generatePDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const head = [["S.No", "Item", "Price", "Per", "Discounted Price", "Quantity", "Subtotal"]];
+      const body = [];
+
+      let total = 0;
+      let serial = 1;
+      let currentCategory = "";
+
+      itemData.forEach(item => {
+        if (item.quantity > 0) {
+          const discounted = item.price * 0.5;
+          const subtotal = discounted * item.quantity;
+          total += subtotal;
+
+          if (item.category !== currentCategory) {
+            currentCategory = item.category;
+            body.push([{ content: currentCategory, colSpan: 7, styles: { fillColor: [200, 200, 200], fontStyle: 'bold' } }]);
+          }
+
+          body.push([
+            String(serial++),
+            item.name,
+            `Rs ${Math.round(item.price)}`,
+            item.per,
+            `Rs ${Math.round(discounted)}`,
+            String(item.quantity),
+            `Rs ${Math.round(subtotal)}`
+          ]);
+        }
+      });
+
+      doc.setFontSize(16);
+      doc.text("Crackers Order Summary", 14, 20);
+
+      doc.autoTable({
+        head: head,
+        body: body,
+        startY: 30,
+        styles: { fontSize: 11, cellPadding: 3 },
+        theme: 'grid',
+        headStyles: { fillColor: [41, 128, 185], textColor: 255 },
+      });
+
+      const finalY = doc.lastAutoTable.finalY || 30;
+      doc.setFontSize(13);
+      doc.text(`Total: Rs ${Math.round(total)}`, 14, finalY + 10);
+
+      doc.save("cracker-order-summary.pdf");
+    }
+
+    renderTable();
+  </script>
+
+</body>
+</html>
